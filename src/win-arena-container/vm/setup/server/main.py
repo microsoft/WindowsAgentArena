@@ -1363,7 +1363,7 @@ def activate_window():
             return "Window {:} not found (empty results)".format(window_name), 404
         elif strict:
             for wnd in windows:
-                if wnd.title == wnd:
+                if wnd.title == window_name:
                     window = wnd
             if window is None:
                 return "Window {:} not found (strict mode).".format(window_name), 404
@@ -1487,7 +1487,7 @@ def close_window():
             return "Window {:} not found (empty results)".format(window_name), 404
         elif strict:
             for wnd in windows:
-                if wnd.title == wnd:
+                if wnd.title == window_name:
                     window = wnd
             if window is None:
                 return "Window {:} not found (strict mode).".format(window_name), 404
@@ -1570,8 +1570,9 @@ def end_recording():
 @app.route('/save_state', methods=['POST'])
 def save_state():
     # creates a system snapshot with the name provided
-    if 'snapshot_name' in request.form:
-        snapshot_name = os.path.expandvars(os.path.expanduser(request.form['file_path']))
+    raw_snapshot_name = request.form.get('snapshot_name') or request.form.get('file_path')
+    if raw_snapshot_name:
+        snapshot_name = os.path.expandvars(os.path.expanduser(raw_snapshot_name))
     else:
         return jsonify({"error": "snapshot_name is required"}), 400
 
